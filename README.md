@@ -1,4 +1,4 @@
-# EndlessHostRoles-NewYear (EHRN)
+# EndlessHostRoles-NewYear-Edited (EHRNE)
 
 **Fork from [EHR (Endless Host Roles)](https://github.com/Gurge44/EndlessHostRoles).**
 
