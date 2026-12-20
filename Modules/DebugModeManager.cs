@@ -13,4 +13,9 @@ public static class DebugModeManager
     {
         AmDebugger |= auth.CheckString(input);
     }
+
+    public static void SetDebugMode(bool enabled)
+    {
+        AmDebugger = enabled;
+    }
 }

@@ -178,6 +178,7 @@ internal static class ChatCommands
             new("ID", "", Command.UsageLevels.Everyone, Command.UsageTimes.Always, IDCommand, true, false),
             new("ChangeRole", "{role}", Command.UsageLevels.Host, Command.UsageTimes.InGame, ChangeRoleCommand, true, false, [GetString("CommandArgs.ChangeRole.Role")]),
             new("End", "", Command.UsageLevels.HostOrAdmin, Command.UsageTimes.InGame, EndCommand, true, false),
+            new("Debug", "", Command.UsageLevels.Host, Command.UsageTimes.Always, DebugCommand, true, false),
             new("CosID", "", Command.UsageLevels.Modded, Command.UsageTimes.Always, CosIDCommand, true, false),
             new("MTHY", "", Command.UsageLevels.Host, Command.UsageTimes.InGame, MTHYCommand, true, false),
             new("CSD", "{sound}", Command.UsageLevels.Modded, Command.UsageTimes.Always, CSDCommand, true, false, [GetString("CommandArgs.CSD.Sound")]),
@@ -2149,6 +2150,17 @@ internal static class ChatCommands
 
         CustomWinnerHolder.ResetAndSetWinner(CustomWinner.Draw);
         GameManager.Instance.LogicFlow.CheckEndCriteria();
+    }
+
+    private static void DebugCommand(PlayerControl player, string text, string[] args)
+    {
+        if (!player.IsHost()) return;
+
+        bool enabled = !DebugModeManager.AmDebugger;
+        DebugModeManager.SetDebugMode(enabled);
+        Main.DebugMode.Value = enabled;
+        Main.Instance.Config.Save();
+        Utils.SendMessage(GetString(enabled ? "DebugModeEnabled" : "DebugModeDisabled"), player.PlayerId);
     }
 
     private static void ChangeRoleCommand(PlayerControl player, string text, string[] args)

@@ -18,9 +18,7 @@ internal static class Logger
     private static bool IsEnable;
     private static readonly List<string> DisableList = [];
     private static readonly StringBuilder LogText = new();
-#if DEBUG
     public static bool IsAlsoInGame;
-#endif
 
     private static readonly Dictionary<string, DateTime> NowDetailedErrorLog = [];
 
@@ -80,9 +78,7 @@ internal static class Logger
     {
         if (!IsEnable || DisableList.Contains(tag) || level == LogLevel.Debug && !DebugModeManager.AmDebugger) return;
 
-#if DEBUG
-        if (IsAlsoInGame) SendInGame($"[{tag}]{text}");
-#endif
+        if (IsAlsoInGame && tag != "SendInGame") SendInGame($"[{tag}]{text}");
 
         LogText.Clear();
         DateTime now = DateTime.Now;

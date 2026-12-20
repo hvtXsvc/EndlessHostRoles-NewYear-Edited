@@ -27,7 +27,7 @@ jobs:
         uses: actions/upload-artifact@v6
         with:
           name: ehr
-          path: build/EHRN.dll
+          path: build/EHRNE.dll
           retention-days: 1
 
   # ---------------------------------------------------------

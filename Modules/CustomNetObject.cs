@@ -535,6 +535,12 @@ namespace EHR
                 _ = new RedEnvelope(position);
         }
 
+        public static void CreateGoldCoin(Vector2 position, Vector2 velocity)
+        {
+            if (AmongUsClient.Instance.AmHost && !GameStates.IsEnded)
+                _ = new GoldCoin(position, velocity);
+        }
+
         public static void AfterMeeting()
         {
             AllObjects.OfType<ShapeshiftMenuElement>().ToArray().Do(x => x.Despawn());
@@ -1007,6 +1013,39 @@ namespace EHR
             base.OnFixedUpdate();
             Lifetime -= Time.fixedDeltaTime;
             Position += new Vector2(0f, Time.fixedDeltaTime * 0.45f);
+            TP(Position);
+
+            if (Lifetime <= 0f)
+                Despawn(canPool: false);
+        }
+
+        public override void OnMeeting()
+        {
+            Despawn(canPool: false);
+        }
+    }
+
+    internal sealed class GoldCoin : CustomNetObject
+    {
+        private const string CoinSprite = "<size=85%><line-height=70%><cspace=0.1em><#0000>WW</color><mark=#ffd700>WWWW</mark><#0000>WW</color>\n<#0000>W</color><mark=#ffe066>WW</mark><mark=#b8860b>WW</mark><mark=#ffe066>WW</mark><#0000>W</color>\n<#0000>W</color><mark=#ffe066>WW</mark><mark=#ffcc00>WW</mark><mark=#ffe066>WW</mark><#0000>W</color>\n<#0000>W</color><mark=#ffe066>WW</mark><mark=#b8860b>WW</mark><mark=#ffe066>WW</mark><#0000>W</color>\n<#0000>WW</color><mark=#ffd700>WWWW</mark><#0000>WW</color>";
+        private float Lifetime = 1.5f;
+        private Vector2 Velocity;
+
+        protected override bool ConstantlyChangesPosition => true;
+
+        public GoldCoin(Vector2 position, Vector2 velocity)
+        {
+            Velocity = velocity;
+            CreateNetObject(CoinSprite, position);
+        }
+
+        protected override void OnFixedUpdate()
+        {
+            base.OnFixedUpdate();
+
+            Lifetime -= Time.fixedDeltaTime;
+            Position += Velocity * Time.fixedDeltaTime;
+            Velocity.y -= 1.2f * Time.fixedDeltaTime;
             TP(Position);
 
             if (Lifetime <= 0f)

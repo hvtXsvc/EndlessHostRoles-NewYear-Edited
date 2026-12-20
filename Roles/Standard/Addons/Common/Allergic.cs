@@ -34,6 +34,8 @@ public class Allergic : IAddon
 
         LateTask.New(() =>
         {
+            if (!GameStates.IsActiveGame) return;
+
             var aapc = Main.AllAlivePlayerControlsToList;
 
             for (var index = 0; index < aapc.Count; index++)
@@ -46,6 +48,8 @@ public class Allergic : IAddon
                     AllergyMaxTS ??= [];
 
                     PlayerControl target = aapc.Without(pc).RandomElement();
+                    if (!target) continue;
+
                     AllergicPlayers[pc.PlayerId] = target.PlayerId;
                 }
             }

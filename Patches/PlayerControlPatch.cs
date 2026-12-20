@@ -448,6 +448,7 @@ internal static class CheckMurderPatch
             Aid.ShieldedPlayers.ContainsKey(target.PlayerId) ||
             Blessed.ShieldActive != null && Blessed.ShieldActive.Contains(target.PlayerId) ||
             Benefactor.ShieldedPlayers.Contains(target.PlayerId) ||
+            Caishen.OnAnyoneCheckMurder(target) ||
             Gaslighter.IsShielded(target) ||
             !Farmer.OnAnyoneCheckMurder(target) ||
             !PotionMaster.OnAnyoneCheckMurder(target) ||

@@ -914,11 +914,17 @@ internal static class StartGameHostPatch
                 Spurt.Add();
                 Allergic.Init();
                 Lovers.Init();
-                LateTask.New(Tired.Reset, 7f, log: false);
+                LateTask.New(() =>
+                {
+                    if (GameStates.IsActiveGame) Tired.Reset();
+                }, 7f, log: false);
             }
             catch (Exception e) { Utils.ThrowException(e); }
 
-            LateTask.New(CustomTeamManager.InitializeCustomTeamPlayers, 4f, log: false);
+            LateTask.New(() =>
+            {
+                if (GameStates.IsActiveGame) CustomTeamManager.InitializeCustomTeamPlayers();
+            }, 4f, log: false);
 
             if (overrideLovers) Logger.Msg(Main.LoversPlayers.Join(x => x?.GetRealName()), "Lovers");
 
@@ -1042,15 +1048,25 @@ internal static class StartGameHostPatch
 
             LateTask.New(() =>
             {
+                if (!GameStates.IsActiveGame) return;
+
                 Main.SetRoles = [];
                 Main.SetAddOns = [];
                 ChatCommands.DraftResult = [];
                 ChatCommands.DraftRoles = [];
 
-                if (Main.LoversPlayers.Count == 0) Main.LoversPlayers = Main.EnumeratePlayerControls().Where(x => x.Is(CustomRoles.Lovers) || x.GetCustomRole() is CustomRoles.LovingCrewmate or CustomRoles.LovingImpostor).ToList();
+                if (Main.LoversPlayers.Count == 0) Main.LoversPlayers = Main.EnumeratePlayerControls().Where(x => x && (x.Is(CustomRoles.Lovers) || x.GetCustomRole() is CustomRoles.LovingCrewmate or CustomRoles.LovingImpostor)).ToList();
             }, 7f, log: false);
 
-            if (Main.CurrentMap == MapNames.Airship && AmongUsClient.Instance.AmHost && Main.GM.Value) LateTask.New(() => PlayerControl.LocalPlayer.NetTransform.SnapTo(new(15.5f, 0.0f), (ushort)(PlayerControl.LocalPlayer.NetTransform.lastSequenceId + 8)), 15f, "GM Auto-TP Failsafe"); // TP to Main Hall
+            if (Main.CurrentMap == MapNames.Airship && AmongUsClient.Instance.AmHost && Main.GM.Value)
+            {
+                LateTask.New(() =>
+                {
+                    if (!GameStates.IsActiveGame || !PlayerControl.LocalPlayer) return;
+
+                    PlayerControl.LocalPlayer.NetTransform.SnapTo(new(15.5f, 0.0f), (ushort)(PlayerControl.LocalPlayer.NetTransform.lastSequenceId + 8));
+                }, 15f, "GM Auto-TP Failsafe"); // TP to Main Hall
+            }
 
             LateTask.New(() => Main.HasJustStarted = false, 12f, "HasJustStarted to false");
         }
@@ -1529,6 +1545,8 @@ internal static class StartGameHostPatch
 
                 LateTask.New(() =>
                 {
+                    if (!GameStates.IsActiveGame || !pc) return;
+
                     pc.RpcResetAbilityCooldown();
                     pc.SetKillCooldown(10f);
                 }, 0.2f, log: false);

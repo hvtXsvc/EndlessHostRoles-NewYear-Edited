@@ -1259,7 +1259,12 @@ internal static class IntroCutsceneDestroyPatch
 
         if (AmongUsClient.Instance.AmHost)
         {
-            LateTask.New(() => apc.DoIf(x => x && (x.AmOwner && Main.GM.Value || ChatCommands.Spectators.Contains(x.PlayerId)), x => x.RpcSetCustomRole(CustomRoles.GM)), 8f);
+            LateTask.New(() =>
+            {
+                if (!GameStates.IsActiveGame) return;
+
+                apc.DoIf(x => x && (x.AmOwner && Main.GM.Value || ChatCommands.Spectators.Contains(x.PlayerId)), x => x.RpcSetCustomRole(CustomRoles.GM));
+            }, 8f);
 
             try
             {
@@ -1286,8 +1291,12 @@ internal static class IntroCutsceneDestroyPatch
                     {
                         LateTask.New(() =>
                         {
+                            if (!GameStates.IsActiveGame) return;
+
                             aapc.Do(x =>
                             {
+                                if (!x) return;
+
                                 x.ResetKillCooldown(false);
 
                                 if (Main.AllPlayerKillCooldown.TryGetValue(x.PlayerId, out float kcd))
@@ -1298,13 +1307,27 @@ internal static class IntroCutsceneDestroyPatch
                     else
                     {
                         int kcd = Options.StartingKillCooldown?.GetInt() ?? 10;
-                        LateTask.New(() => aapc.Do(x => x.SetKillCooldown(kcd)), 2f, "FixKillCooldownTask");
+                        LateTask.New(() =>
+                        {
+                            if (!GameStates.IsActiveGame) return;
+
+                            aapc.Do(x =>
+                            {
+                                if (x) x.SetKillCooldown(kcd);
+                            });
+                        }, 2f, "FixKillCooldownTask");
                     }
                 }
             }
 
             if (Utils.ChatDuringGame())
-                LateTask.New(() => Main.AllAlivePlayerControlsToList.SetChatVisible(true), 4f);
+            {
+                LateTask.New(() =>
+                {
+                    if (GameStates.IsActiveGame)
+                        Main.AllAlivePlayerControlsToList.SetChatVisible(true);
+                }, 4f);
+            }
 
             // LateTask.New(() => Main.EnumeratePlayerControls().Do(pc ⇒ pc.RpcSetRoleDesync(RoleTypes.Shapeshifter, -3)), 2f, "SetImpostorForServer");
 
@@ -1312,14 +1335,20 @@ internal static class IntroCutsceneDestroyPatch
 
             LateTask.New(() =>
             {
+                if (!GameStates.IsActiveGame || !lp) return;
+
                 lp.RpcChangeRoleBasis(lp.GetCustomRole());
 
                 LateTask.New(() =>
                 {
+                    if (!GameStates.IsActiveGame || !lp) return;
+
                     lp.SetKillCooldown(10f);
                     
                     foreach (PlayerControl pc in aapc)
                     {
+                        if (!pc) continue;
+
                         pc.RpcResetAbilityCooldown();
 
                         if (pc.GetCustomRole().UsesPetInsteadOfKill())
@@ -1331,11 +1360,11 @@ internal static class IntroCutsceneDestroyPatch
 
                 StartGameHostPatch.RpcSetRoleReplacer.SetActualSelfRolesAfterOverride();
                 
-                var doubleAgents = aapc.Where(x => x.Is(CustomRoles.DoubleAgent)).ToList();
+                var doubleAgents = aapc.Where(x => x && x.Is(CustomRoles.DoubleAgent)).ToList();
 
                 if (doubleAgents.Count > 0)
                 {
-                    aapc.DoIf(x => x.Is(Team.Impostor), x =>
+                    aapc.DoIf(x => x && x.Is(Team.Impostor), x =>
                     {
                         var sender = CustomRpcSender.Create("Double Agent", SendOption.Reliable);
                         doubleAgents.ForEach(da => sender.RpcSetRole(da, RoleTypes.Impostor, x.OwnerId, changeRoleMap: true));
@@ -1348,6 +1377,8 @@ internal static class IntroCutsceneDestroyPatch
             {
                 void GrantPetForEveryone()
                 {
+                    if (!GameStates.IsActiveGame) return;
+
                     var messages = 0;
                     var stream = MessageWriter.Get(SendOption.Reliable);
                     stream.StartMessage(5);
@@ -1357,6 +1388,8 @@ internal static class IntroCutsceneDestroyPatch
                     {
                         try
                         {
+                            if (!pc) continue;
+
                             if (pc.Is(CustomRoles.GM)) continue;
 
                             if (stream.Length > 500 || messages + 2 > AmongUsClient.Instance.GetMaxMessagePackingLimit())
@@ -1397,7 +1430,12 @@ internal static class IntroCutsceneDestroyPatch
                 LateTask.New(GrantPetForEveryone, 3f, "Grant Pet For Everyone");
             }
 
-            LateTask.New(() => aapc.NotifyPlayers(GetString("GLHF"), 3f), 4f, "GLHF");
+            LateTask.New(() =>
+            {
+                if (!GameStates.IsActiveGame) return;
+
+                aapc.Where(x => x).NotifyPlayers(GetString("GLHF"), 3f);
+            }, 4f, "GLHF");
 
             if (Options.RandomSpawn.GetBool() && Main.CurrentMap != MapNames.Airship && !Main.LIMap && AmongUsClient.Instance.AmHost && Options.CurrentGameMode is not CustomGameMode.CaptureTheFlag and not CustomGameMode.KingOfTheZones and not CustomGameMode.BedWars and not CustomGameMode.Deathrace)
             {
@@ -1472,11 +1510,34 @@ internal static class IntroCutsceneDestroyPatch
                     break;
             }
 
-            if (AFKDetector.ActivateOnStart.GetBool()) LateTask.New(() => aapc.Do(AFKDetector.RecordPosition), 1f, log: false);
+            if (AFKDetector.ActivateOnStart.GetBool())
+            {
+                LateTask.New(() =>
+                {
+                    if (!GameStates.IsActiveGame) return;
 
-            LateTask.New(() => Main.Instance.StartCoroutine(Utils.NotifyEveryoneAsync()), 6f, "NotifyEveryoneAsync On Game Start");
-            LateTask.New(Utils.MarkEveryoneDirtySettings, 0.5f, "SyncAllSettings On Game Start");
-            LateTask.New(() => Main.Instance.StartCoroutine(ShipStatusFixedUpdatePatch.Postfix()), 5f, "ShipStatusFixedUpdatePatch Postfix Start");
+                    aapc.Do(x =>
+                    {
+                        if (x) AFKDetector.RecordPosition(x);
+                    });
+                }, 1f, log: false);
+            }
+
+            LateTask.New(() =>
+            {
+                if (GameStates.IsActiveGame)
+                    Main.Instance.StartCoroutine(Utils.NotifyEveryoneAsync());
+            }, 6f, "NotifyEveryoneAsync On Game Start");
+            LateTask.New(() =>
+            {
+                if (GameStates.IsActiveGame)
+                    Utils.MarkEveryoneDirtySettings();
+            }, 0.5f, "SyncAllSettings On Game Start");
+            LateTask.New(() =>
+            {
+                if (GameStates.IsActiveGame)
+                    Main.Instance.StartCoroutine(ShipStatusFixedUpdatePatch.Postfix());
+            }, 5f, "ShipStatusFixedUpdatePatch Postfix Start");
 
             Utils.CheckAndSetVentInteractions();
         }
@@ -1508,6 +1569,8 @@ internal static class IntroCutsceneDestroyPatch
 
         LateTask.New(() =>
         {
+            if (!GameStates.IsActiveGame) return;
+
             Main.GameTimer.Restart();
             
             if (AmongUsClient.Instance.AmHost && SubmergedCompatibility.IsSubmerged())
@@ -1540,6 +1603,8 @@ internal static class IntroCutsceneDestroyPatch
 
         LateTask.New(() =>
         {
+            if (!GameStates.IsActiveGame || !PlayerControl.LocalPlayer) return;
+
             if (Main.CurrentMap == MapNames.Airship && FastVector2.DistanceWithinRange(PlayerControl.LocalPlayer.Pos(), new Vector2(-25f, 40f), 8f) && PlayerControl.LocalPlayer.Is(CustomRoles.GM))
                 PlayerControl.LocalPlayer.NetTransform.SnapTo(new(15.5f, 0.0f), (ushort)(PlayerControl.LocalPlayer.NetTransform.lastSequenceId + 8));
         }, 4f, "Airship Spawn FailSafe");

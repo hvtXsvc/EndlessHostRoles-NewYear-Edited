@@ -55,9 +55,9 @@ public class Main : BaseUnityPlugin
     private const string DebugKeySalt = "59687b";
     public const string PluginGuid = "com.gurge44.endlesshostroles";
     public const string PluginVersion = "8.1.2";
-    public const string ModDisplayName = "EndlessHostRoles-NewYear";
+    public const string ModDisplayName = "EndlessHostRoles-NewYear-Edited";
     public const string PluginDisplayVersion = "2027 新年特辑版";
-    public const string ModDisplayCredits = "原作者：Gurge44 ｜新年版改制：中立小黑";
+    public const string ModDisplayCredits = "原作者：Gurge44 ｜新年版改制：中立小黑 ｜再次编辑者：hvtXsvc";
     public const int TestBuildNumber = 0; // 0 = Release
 
     public const string NeutralColor = "#ffab1b";
@@ -68,7 +68,7 @@ public class Main : BaseUnityPlugin
     public const float MinSpeed = 0.0001f;
 
     // == プログラム設定 / Program Config ==
-    public const string ModName = "EHRN";
+    public const string ModName = "EHRNE";
     public const string ModColor = "#00ffff";
     public const bool AllowPublicRoom = true;
     public const string ForkId = "EHR";
@@ -225,6 +225,7 @@ public class Main : BaseUnityPlugin
     public static ConfigEntry<string> HideName { get; private set; }
     public static ConfigEntry<string> HideColor { get; private set; }
     public static ConfigEntry<int> MessageWait { get; private set; }
+    public static ConfigEntry<bool> DebugMode { get; private set; }
     public static ConfigEntry<bool> GM { get; private set; }
     public static ConfigEntry<bool> UnlockFps { get; private set; }
     public static ConfigEntry<bool> ShowFps { get; private set; }
@@ -387,6 +388,8 @@ public class Main : BaseUnityPlugin
         HideName = Config.Bind("Client Options", "Hide Game Code Name", "EHR");
         HideColor = Config.Bind("Client Options", "Hide Game Code Color", $"{ModColor}");
         DebugKeyInput = Config.Bind("Authentication", "Debug Key", string.Empty);
+        DebugMode = Config.Bind("Client Options", "Debug Mode", false);
+        if (DebugMode.Value) DebugModeManager.SetDebugMode(true);
         AutoStart = Config.Bind("Client Options", "AutoStart", false);
         GM = Config.Bind("Client Options", "GM", false);
         UnlockFps = Config.Bind("Client Options", "UnlockFPS", false);
@@ -577,6 +580,7 @@ public class Main : BaseUnityPlugin
                 { CustomRoles.Whisperer, "#82919e" },
                 { CustomRoles.Car, "#6e6e6e" },
                 { CustomRoles.LiuDeHua, "#d71920" },
+                { CustomRoles.Caishen, "#ffd700" },
                 { CustomRoles.President, "#30916f" },
                 { CustomRoles.Oxyman, "#ffa58c" },
                 { CustomRoles.Rhapsode, "#f5ad42" },

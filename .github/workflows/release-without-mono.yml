@@ -59,7 +59,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: ehr-il2cpp
-          path: build/il2cpp/EHRN.dll
+          path: build/il2cpp/EHRNE.dll
 
   # ---------------------------------------------------------
   # 2) Build Control Panel on Windows using MSBuild
@@ -129,7 +129,7 @@ jobs:
         run: |
           cd signing
           zip ../signpath-input.zip \
-            il2cpp/EHRN.dll \
+            il2cpp/EHRNE.dll \
             EHR_Control-Panel_BETA.exe
 
       - name: Upload unsigned artifact
@@ -199,8 +199,8 @@ jobs:
 
       - name: Copy IL2CPP EHR dll to plugins
         run: |
-          cp artifacts/signed/il2cpp/EHRN.dll epic/BepInEx/plugins/
-          cp artifacts/signed/il2cpp/EHRN.dll steam/BepInEx/plugins/
+          cp artifacts/signed/il2cpp/EHRNE.dll epic/BepInEx/plugins/
+          cp artifacts/signed/il2cpp/EHRNE.dll steam/BepInEx/plugins/
 
       - name: Download modded regions DLL
         run: |
@@ -303,7 +303,7 @@ jobs:
           body_path: CHANGELOG.md
           files: |
             release-artifacts/zips/*
-            release-artifacts/signed/il2cpp/EHRN.dll
+            release-artifacts/signed/il2cpp/EHRNE.dll
             release-artifacts/signed/*.exe
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

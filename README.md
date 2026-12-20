@@ -7,6 +7,7 @@ EndlessHostRoles-NewYear 是 Among Us 的新年主题模组。原项目作者：
 ## 新年版内容
 
 - **年兽讨伐（NianHunt）**：讨伐者合力投掷鞭炮，击败年兽后撑过守岁倒计时。房主可调整年兽狂暴、驱离、讨伐者复活上限和复活保护等参数。
+- **财神爷（Caishen）**：船员职业，使用主动技能给附近玩家发元宝，收到元宝的玩家随机获得加速或护盾；被击杀时原地爆出大量红包和金币，无法被赌杀，并会循环播放刘德华原版《恭喜发财》音乐。
 - **刘德华**：公开船员职业，移动碰到其他玩家时送出红包和祝福。
 - **新年主菜单**：节日期间使用新年背景，主菜单提供「小黑の私服」网站入口。
 
@@ -29,6 +30,15 @@ dotnet build EHR.csproj -c IL2CPP -p:GitVersion=false
 ```
 
 构建产物为 `bin/IL2CPP/net6.0/EHRNE.dll`。项目文件和内部资源命名空间仍沿用 EHR。
+
+## 调试与测试
+
+- 游戏内输入 `/end`（主机或管理员）可强制以平局结束当前游戏；该命令沿用上游实现。
+- 主机输入 `/debug` 可切换调试模式，也可以在 `BepInEx/config/com.gurge44.endlesshostroles.cfg` 中把 `Debug Mode` 设为 `true` 后重启游戏。调试模式开启后可使用调试快捷键（例如 `LSHIFT + K + ENTER` 将击杀冷却清零、`LSHIFT + T + ENTER` 完成全部任务）。
+
+## AI 声明
+
+本项目在维护中使用了 AI（大语言模型）工具：EHRNE 更名及配套的构建配置、GitHub Actions 工作流和文档修改，「财神爷」职业的实现，以及调试模式和游戏结束崩溃修复等改动，由 **DeepSeek Harness**（模型：**deepseek-flash**）协助完成。AI 的使用遵循 [AI Policy](.github/AI_POLICY.md)；提交者应自行审查、理解并对其提交的全部内容负责。
 
 ## 源码与许可证
 

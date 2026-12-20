@@ -2803,7 +2803,7 @@ public static class Utils
 
     public static IEnumerator NotifyEveryoneAsync(bool noCache = true, SendOption sendOption = SendOption.Reliable)
     {
-        if (!AmongUsClient.Instance.AmHost || GameStates.IsMeeting) yield break;
+        if (!AmongUsClient.Instance.AmHost || GameStates.IsMeeting || !GameStates.IsActiveGame) yield break;
 
         const int frameBudget = 3; // milliseconds per frame
         var stopwatch = Stopwatch.StartNew();
@@ -2822,7 +2822,7 @@ public static class Utils
             {
                 stopwatch.Reset();
                 yield return null;
-                if (GameStates.IsMeeting || ReportDeadBodyPatch.MeetingStarted) yield break;
+                if (GameStates.IsMeeting || ReportDeadBodyPatch.MeetingStarted || !GameStates.IsActiveGame) yield break;
                 stopwatch.Start();
             }
         }
@@ -4082,6 +4082,7 @@ public static class Utils
             CustomRoles.Astral => Astral.AbilityCooldown.GetInt() + (includeDuration ? Astral.AbilityDuration.GetInt() : 0),
             CustomRoles.Vacuum => Vacuum.AbilityCooldown.GetInt() + (includeDuration ? Vacuum.AbilityDuration.GetInt() : 0),
             CustomRoles.TimeMaster => TimeMaster.TimeMasterSkillCooldown.GetInt(),
+            CustomRoles.Caishen => Caishen.AbilityCooldown.GetInt(),
             CustomRoles.Perceiver => Perceiver.CD.GetInt(),
             CustomRoles.Convener => Convener.CD.GetInt(),
             CustomRoles.Pacifist => Options.PacifistCooldown.GetInt(),
@@ -4397,6 +4398,9 @@ public static class Utils
                     break;
                 case CustomRoles.Medic:
                     Medic.IsDead(target);
+                    break;
+                case CustomRoles.Caishen when !disconnect:
+                    Caishen.OnDeath(target);
                     break;
                 case CustomRoles.Dreamweaver:
                     ((Dreamweaver)Main.PlayerStates[target.PlayerId].Role).InsanePlayers.Clear();

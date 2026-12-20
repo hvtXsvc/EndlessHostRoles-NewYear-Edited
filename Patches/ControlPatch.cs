@@ -37,7 +37,6 @@ internal static class ControllerManagerUpdatePatch
     private static readonly KeyCode[] HostKillSelfKey = [KeyCode.Return, KeyCode.E, KeyCode.LeftShift];
     private static readonly KeyCode[] OpenClientControlGUILeftKey = [KeyCode.LeftControl, KeyCode.BackQuote];
     private static readonly KeyCode[] OpenClientControlGUIRightKey = [KeyCode.RightControl, KeyCode.BackQuote];
-#if DEBUG
     private static readonly KeyCode[] IsAlsoInGameKey = [KeyCode.F2, KeyCode.LeftControl];
     private static readonly KeyCode[] KillFlashKey = [KeyCode.Return, KeyCode.F, KeyCode.LeftShift];
     private static readonly KeyCode[] ShowIntroKey = [KeyCode.Return, KeyCode.G, KeyCode.LeftShift];
@@ -45,7 +44,6 @@ internal static class ControllerManagerUpdatePatch
     private static readonly KeyCode[] RpcUpdateSystemKey = [KeyCode.Return, KeyCode.D, KeyCode.LeftShift];
     private static readonly KeyCode[] SetKillTimerKey = [KeyCode.Return, KeyCode.K, KeyCode.LeftShift];
     private static readonly KeyCode[] RpcCompleteTaskKey = [KeyCode.Return, KeyCode.T, KeyCode.LeftShift];
-#endif
 
     private static bool IsResetting;
 
@@ -309,8 +307,7 @@ internal static class ControllerManagerUpdatePatch
                 Utils.ShowActiveSettings();
             }
 
-#if DEBUG        
-            if (!Options.NoGameEnd.GetBool()) return;
+            if (!DebugModeManager.AmDebugger || !AmongUsClient.Instance.AmHost) return;
     
             if (KeysDown(IsAlsoInGameKey))
             {
@@ -441,7 +438,6 @@ internal static class ControllerManagerUpdatePatch
             //    Logger.Info($"JoystickButton18", "ControllerManager");
             //if (Input.GetKeyDown(KeyCode.JoystickButton19))
             //    Logger.Info($"JoystickButton19", "ControllerManager");
-#endif
         }
         catch { }
     }

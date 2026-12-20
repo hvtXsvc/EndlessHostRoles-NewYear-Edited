@@ -73,13 +73,13 @@ jobs:
         uses: actions/upload-artifact@v6
         with:
           name: ehr-mono
-          path: build/mono/EHRN.dll
+          path: build/mono/EHRNE.dll
 
       - name: Upload IL2CPP EHR
         uses: actions/upload-artifact@v6
         with:
           name: ehr-il2cpp
-          path: build/il2cpp/EHRN.dll
+          path: build/il2cpp/EHRNE.dll
 
   # ---------------------------------------------------------
   # 2) Build Control Panel on Windows using MSBuild
@@ -155,8 +155,8 @@ jobs:
         run: |
           cd signing
           zip ../signpath-input.zip \
-            mono/EHRN.dll \
-            il2cpp/EHRN.dll \
+            mono/EHRNE.dll \
+            il2cpp/EHRNE.dll \
             EHR_Control-Panel_BETA.exe
 
       - name: Upload unsigned artifact
@@ -227,8 +227,8 @@ jobs:
 
       - name: Copy IL2CPP EHR dll to plugins
         run: |
-          cp artifacts/signed/il2cpp/EHRN.dll epic/BepInEx/plugins/
-          cp artifacts/signed/il2cpp/EHRN.dll steam/BepInEx/plugins/
+          cp artifacts/signed/il2cpp/EHRNE.dll epic/BepInEx/plugins/
+          cp artifacts/signed/il2cpp/EHRNE.dll steam/BepInEx/plugins/
 
       - name: Download modded regions DLL
         run: |
@@ -253,7 +253,7 @@ jobs:
         run: cp -rf packaging/mono/* mono/
 
       - name: Copy Mono EHR dll to plugins
-        run: cp artifacts/signed/mono/EHRN.dll mono/BepInEx/plugins/
+        run: cp artifacts/signed/mono/EHRNE.dll mono/BepInEx/plugins/
 
       # -----------------------------
       # Create ZIPs
@@ -331,8 +331,8 @@ jobs:
 
       - name: Prepare standalone DLLs
         run: |
-          cp release-artifacts/signed/mono/EHRN.dll release-artifacts/EHRN-Mono.dll
-          cp release-artifacts/signed/il2cpp/EHRN.dll release-artifacts/EHRN.dll
+          cp release-artifacts/signed/mono/EHRNE.dll release-artifacts/EHRNE-Mono.dll
+          cp release-artifacts/signed/il2cpp/EHRNE.dll release-artifacts/EHRNE.dll
 
       # -----------------------------
       # Create GitHub Release
@@ -346,8 +346,8 @@ jobs:
           body_path: CHANGELOG.md
           files: |
             release-artifacts/zips/*
-            release-artifacts/EHRN-Mono.dll
-            release-artifacts/EHRN.dll
+            release-artifacts/EHRNE-Mono.dll
+            release-artifacts/EHRNE.dll
             release-artifacts/signed/*.exe
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

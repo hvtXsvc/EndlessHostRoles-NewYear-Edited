@@ -323,6 +323,7 @@ public static class GuessManager
                         case CustomRoles.Tree:
                         case CustomRoles.Car:
                         case CustomRoles.LiuDeHua:
+                        case CustomRoles.Caishen:
                         case CustomRoles.DonutDelivery when DonutDelivery.IsUnguessable(pc, target):
                         case CustomRoles.Shifter:
                         case CustomRoles.Speedrunner when target.Is(CustomRoles.Speedrunner) && !pc.Is(Team.Crewmate) && target.GetTaskState().CompletedTasksCount >= Speedrunner.SpeedrunnerNotifyAtXTasksLeft.GetInt() && Speedrunner.SpeedrunnerNotifyKillers.GetBool():
@@ -1084,6 +1085,7 @@ public static class GuessManager
                 CustomRoles.BananaMan or
                 CustomRoles.Car or
                 CustomRoles.LiuDeHua or
+                CustomRoles.Caishen or
                 CustomRoles.Disco or
                 CustomRoles.Flash or
                 CustomRoles.Giant or

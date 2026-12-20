@@ -26,6 +26,8 @@ internal static class EndGamePatch
     {
         GameStates.InGame = false;
 
+        Caishen.StopMusic();
+
         Logger.Info("-----------Game over-----------", "Phase");
 
         ChatCommands.DraftResult = [];

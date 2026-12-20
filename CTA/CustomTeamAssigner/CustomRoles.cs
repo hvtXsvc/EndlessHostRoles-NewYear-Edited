@@ -528,6 +528,7 @@ public enum CustomRoles
     // New Year fork roles (after upstream roles to preserve their IDs)
     NianHuntPlayer,
     LiuDeHua,
+    Caishen,
 
 
     // Sub-role after 500

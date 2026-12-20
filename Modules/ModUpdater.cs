@@ -41,7 +41,7 @@ public static class ModUpdater
     [HarmonyPriority(2)]
     public static void Start_Prefix()
     {
-        // EHRN is distributed separately. Do not check for or install upstream EHR binaries.
+        // EHRNE is distributed separately. Do not check for or install upstream EHR binaries.
         
         InfoPopup = Object.Instantiate(TwitchManager.Instance.TwitchPopup);
         InfoPopup.name = "InfoPopup";

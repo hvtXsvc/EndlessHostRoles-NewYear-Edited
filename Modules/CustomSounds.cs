@@ -15,6 +15,9 @@ public static class CustomSoundsManager
 
     public static long LastSoundRPCTS;
 
+    private const string LoopPrefix = "__EHR_LOOP__";
+    private const string StopPrefix = "__EHR_STOP__";
+
     public static void RPCPlayCustomSound(this PlayerControl pc, string sound, float volume = 1f, float pitch = 1f, bool force = false)
     {
         try
@@ -61,6 +64,40 @@ public static class CustomSoundsManager
         catch (Exception e) { Utils.ThrowException(e); }
     }
 
+    public static void RPCPlayLoopSoundAll(string sound, float volume = 1f, float pitch = 1f)
+    {
+        try
+        {
+            if (!AmongUsClient.Instance.AmHost) return;
+
+            Play(LoopPrefix + sound, volume, pitch);
+
+            MessageWriter writer = AmongUsClient.Instance.StartRpcImmediately(PlayerControl.LocalPlayer.NetId, (byte)CustomRPC.PlayCustomSound, SendOption.Reliable);
+            writer.Write(LoopPrefix + sound);
+            writer.Write(volume);
+            writer.Write(pitch);
+            AmongUsClient.Instance.FinishRpcImmediately(writer);
+        }
+        catch (Exception e) { Utils.ThrowException(e); }
+    }
+
+    public static void RPCStopLoopSoundAll(string sound)
+    {
+        try
+        {
+            if (!AmongUsClient.Instance.AmHost) return;
+
+            Play(StopPrefix + sound);
+
+            MessageWriter writer = AmongUsClient.Instance.StartRpcImmediately(PlayerControl.LocalPlayer.NetId, (byte)CustomRPC.PlayCustomSound, SendOption.Reliable);
+            writer.Write(StopPrefix + sound);
+            writer.Write(0f);
+            writer.Write(1f);
+            AmongUsClient.Instance.FinishRpcImmediately(writer);
+        }
+        catch (Exception e) { Utils.ThrowException(e); }
+    }
+
     public static void ReceiveRPC(MessageReader reader)
     {
         Play(reader.ReadString(), reader.ReadSingle(), reader.ReadSingle());
@@ -68,11 +105,34 @@ public static class CustomSoundsManager
 
     public static void Play(string sound, float volume = 1f, float pitch = 1f)
     {
+        bool loop = false;
+        bool stop = false;
+
+        if (sound.StartsWith(LoopPrefix, StringComparison.Ordinal))
+        {
+            loop = true;
+            sound = sound[LoopPrefix.Length..];
+        }
+        else if (sound.StartsWith(StopPrefix, StringComparison.Ordinal))
+        {
+            stop = true;
+            sound = sound[StopPrefix.Length..];
+        }
+
         try
         {
+            string path = SoundsPath + sound + ".wav";
+
+            if (stop)
+            {
+                if (AudioCache.TryGetValue(path, out AudioClip clip) && clip)
+                    SoundManager.Instance.StopSound(clip);
+
+                return;
+            }
+
             if (!Constants.ShouldPlaySfx() || !Main.EnableCustomSoundEffect.Value || !OperatingSystem.IsWindows()) return;
 
-            string path = SoundsPath + sound + ".wav";
             if (!Directory.Exists(SoundsPath)) Directory.CreateDirectory(SoundsPath);
 
             DirectoryInfo folder = new(SoundsPath);
@@ -93,15 +153,15 @@ public static class CustomSoundsManager
                 fileStream.Close();
             }
 
-            StartPlay(path, volume, pitch);
-            Logger.Msg($"Playing sound: {sound}", "CustomSounds");
+            StartPlay(path, volume, pitch, loop);
+            Logger.Msg($"Playing sound: {sound}{(loop ? " (loop)" : string.Empty)}", "CustomSounds");
         }
         catch (Exception e) { Utils.ThrowException(e); }
     }
 
     private static readonly Dictionary<string, AudioClip> AudioCache = [];
 
-    private static void StartPlay(string path, float volume = 1f, float pitch = 1f)
+    private static void StartPlay(string path, float volume = 1f, float pitch = 1f, bool loop = false)
     {
         if (!AudioCache.TryGetValue(path, out var clip))
         {
@@ -110,7 +170,7 @@ public static class CustomSoundsManager
         }
 
         if (clip)
-            SoundManager.Instance.PlaySoundImmediate(clip, false, volume, pitch);
+            SoundManager.Instance.PlaySoundImmediate(clip, loop, volume, pitch);
     }
 
     private static AudioClip LoadWAV(string path)
